@@ -1,7 +1,22 @@
-# Raywink Tools
-Standalone TypeScript helpers for Solana markets. No wallet, RPC or dependencies.
-Run with Node 24 or later using `node --test tools.test.mjs`.
-- market.ts groups chronological fills into OHLCV bars. Set coveredFrom to the first fully covered Unix second. Only matching SOL history is accepted.
-- mint-suffix.ts validates 1–3 case-sensitive Base58 characters. It does not generate keys.
-- pairing.ts defines the wrapped SOL quote mint.
-Amounts use JavaScript numbers for display, not settlement.
+# Raywink Tools · RLS-1
+
+Public TypeScript source SDK for the [technical whitepaper](https://raywink.fun/whitepaper). No wallet, signing key or transaction submission. This repository is distributed as source, not an npm release.
+
+## Reproduce
+Use Linux Node 22.23.2 and npm 10.9.8. Run `npm ci`, `npm test` and `npm run example`. The lockfile and project npm settings pin the tested dependency resolution. Tests and sample calculations run offline after installation.
+
+- lib/presets.ts and lib/solana/curve.ts define the issuance profile and Meteora DBC 2.0.0 inputs.
+- lib/valuation.ts computes FDV in integer cents. valueOpening accepts a supplied tick. readOpening contacts Coinbase.
+- lib/quote.ts uses the SDK exact-input initialization quote. lib/rls-v1.json columns are input lamports, output raw, minimum raw, creator lamports and protocol lamports. Compare integer strings. The 10,000,001 fixture exercises fee rounding.
+- lib/standard.ts checks selected configuration invariants. lib/allocation.ts checks the direct Token-2022 init and swap layout plus net receiver credit. It rejects wrapped and unrelated DBC calls. A balance delta describes a transaction, not an isolated transfer.
+- market.ts merges chronological OHLCV observations. mint-suffix.ts validates Base58 suffixes.
+
+## Read-only mainnet inspection
+Set SOLANA_RPC_URL locally to a trusted archival endpoint. Never provide a wallet secret.
+
+```
+npx --no-install tsx inspect-cli.ts POOL_SIGNATURE MINT CONFIG POOL CREATOR INPUT_LAMPORTS
+```
+
+An allocation-matched result covers the finalized transaction and selected current DBC state. Missing balances or unavailable accounts are inconclusive. RPC or decoding exceptions terminate the check. Verify the configuration transaction, mint authorities, historical supply, metadata and any migrated LP separately. This cannot prove website provenance, economic safety or lock status. No registry program is deployed.
+

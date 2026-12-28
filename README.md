@@ -20,3 +20,15 @@ npx --no-install tsx inspect-cli.ts POOL_SIGNATURE MINT CONFIG POOL CREATOR INPU
 
 An allocation-matched result covers the finalized transaction and selected current DBC state. Missing balances or unavailable accounts are inconclusive. RPC or decoding exceptions terminate the check. Verify the configuration transaction, mint authorities, historical supply, metadata and any migrated LP separately. This cannot prove website provenance, economic safety or lock status. No registry program is deployed.
 
+
+## Registry SDK (experimental)
+
+Import launchRecordAddress, registerLaunchInstruction and decodeLaunchRecord from registry.ts. Supply an explicit program key. DEVNET_CANDIDATE identifies a test build with deployment pending. Compare the RPC genesis hash with DEVNET_GENESIS before any Devnet operation. The SDK never signs or broadcasts a registration.
+
+```ts
+const [address] = launchRecordAddress(program, mint)
+const account = await connection.getAccountInfo(address, "finalized")
+if (account) console.log(decodeLaunchRecord(program, mint, address, account))
+```
+
+The decoder checks the owner, PDA, discriminator, bump, version, mint and integer bounds. Verify the program binary and DBC accounts independently. Declared buy is supplied by the signer. Migration is a snapshot at registration.

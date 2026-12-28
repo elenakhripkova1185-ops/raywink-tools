@@ -1,0 +1,24 @@
+{
+  "schema": "raywink/passport/1",
+  "network": "devnet",
+  "source": "Historical test · 2026-12-28",
+  "mint": "EBVhNp4Nt4XEUgc8KgPNuHW7WXJXnmcWHrc53RcisXsB",
+  "config": "HmhMoeg8osLNXTVgxq8vVMopXBcF9kCyEbb85STSKv2a",
+  "pool": "CCDuGjrUVPkV7HWH5dZQaTXRecbR3NZm93Mm4bxNHXWK",
+  "creator": "6j3LXKiFH4LrWRfZtHTCTMh5Lo9DinHG6opNSDCy4YtT",
+  "signature": "2fwvTuXyYQF7W1zSxAsDNcCGnhwtEwMKMNY6mZCRsihHA9fjQC8YStJX2tsx6xZYGTLHTHGRNbMkhzZAgJqYYPVB",
+  "configSignature": "4NdkKec15LZYp3SHt2TgauVSwZx1B9MwtYzi2MfVro9MXSWmzmh8kKFADH5B31Lq6VS4gewNmYedJ9cw8pzqT6VF",
+  "initialBuyLamports": "10000000",
+  "allocation": "unverified",
+  "registry": {
+    "program": "HUa2RfrWEGs9Pm2nzTsSjopByjk9iq81qCxDLgD2SSp7",
+    "record": "3EUswNdG5cwWkN4iTyPRZVedR6wBCXfDxwQ6D2R9tZuv",
+    "slot": "538038461",
+    "observedSupplyRaw": "1000000000000000000",
+    "migrated": false,
+    "signature": "34LfNnSRqqy7jas4RfmKLMptY41yru3qKi8umBpBWpexu1aFymPbjNgEDQXEkn95ugNwbARNdmSVyMpV25PkCZXQ",
+    "dataBase64": "kvDFzAYGV0sB/1UPeHo58B7+E8CXcf9jeRPikb8zCPAZHvcPLIkbHrdcw9gvWZudwTc0BL4SRpqFrB0HB3xNhcaE81fxcM84rtb5Li4d1VANedcjgu4+0Jk+2sznuvsPaiDWI9uwAbaZr6ZQiFWtoXLdN+2P1f7oyWUcvndBVqt1/mj6pnWx97sMAABkp7O24A2AlpgAAAAAAL3QESAAAAAAQ2AyawAAAAAA"
+  },
+  "currentMigration": "unknown",
+  "lock": "unknown"
+}

@@ -18,7 +18,7 @@ Set SOLANA_RPC_URL locally to a trusted archival endpoint. Never provide a walle
 npx --no-install tsx inspect-cli.ts POOL_SIGNATURE MINT CONFIG POOL CREATOR INPUT_LAMPORTS
 ```
 
-An allocation-matched result covers the finalized transaction and selected current DBC state. Missing balances or unavailable accounts are inconclusive. RPC or decoding exceptions terminate the check. Verify the configuration transaction, mint authorities, historical supply, metadata and any migrated LP separately. This cannot prove website provenance, economic safety or lock status. No registry program is deployed.
+An allocation-matched result covers the finalized transaction and selected current DBC state. Missing balances or unavailable accounts are inconclusive. RPC or decoding exceptions terminate the check. Verify the configuration transaction, mint authorities, historical supply, metadata and any migrated LP separately. This cannot prove website provenance, economic safety or lock status. No mainnet Registry is deployed. See the historical Devnet experiment below.
 
 
 ## Registry SDK (experimental)
@@ -49,3 +49,13 @@ The test used the public Registry source at commit 003318e with the temporary ad
 - Declared buy 10,000,000 lamports
 
 Use the temporary ID for these historical addresses. The lease may expire and Devnet data may be pruned. No mainnet, migration or adoption claims follow from this test.
+
+## Launch Passport
+
+[Look up a launch or download the sample](https://raywink.fun/passport). Schema `raywink/passport/1` uses decimal strings for raw amounts. No wallet is required.
+
+1. Run `npm ci` then `npx --no-install vitest run tests/unit/passport.test.ts`. The archived [Devnet sample](lib/devnet.json) includes the finalized 171-byte record. The test derives its PDA and compares decoded fields, then changes a configuration byte and tests missing data, a wrong owner and wrong networks.
+2. To compare against a trusted Devnet RPC, call `await readDevnetSample(connection)`. The adapter checks cluster, owner, executable flag and record bytes. A snapshot match covers the record only. Offline bytes alone cannot prove chain provenance. Pruned data or an RPC failure returns unavailable.
+3. For a complete mainnet export, call `await inspectPassport(connection, JSON.parse(fileText))`. This uses the pool signature and first-buy input, checks mainnet genesis and independently runs the allocation checks above. Treat missing fields, errors and unavailable history as inconclusive. Never trust a downloaded status field alone. Inspect current permissions and LP positions separately.
+
+The sample records the declared buy. The SDK does not infer a fill from this declaration. The temporary Devnet authority and self-managed candidate are distinct.

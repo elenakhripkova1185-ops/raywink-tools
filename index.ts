@@ -6,3 +6,4 @@ export * from "./lib/solana/curve";
 export * from "./lib/standard";export * from "./inspect";
 
 export * from "./registry";
+export * from "./passport";

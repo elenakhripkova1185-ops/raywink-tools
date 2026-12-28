@@ -59,3 +59,9 @@ Use the temporary ID for these historical addresses. The lease may expire and De
 3. For a complete mainnet export, call `await inspectPassport(connection, JSON.parse(fileText))`. This uses the pool signature and first-buy input, checks mainnet genesis and independently runs the allocation checks above. Treat missing fields, errors and unavailable history as inconclusive. Never trust a downloaded status field alone. Inspect current permissions and LP positions separately.
 
 The sample records the declared buy. The SDK does not infer a fill from this declaration. The temporary Devnet authority and self-managed candidate are distinct.
+
+## RLS-1 whitepaper v1.3
+
+[Protocol](https://raywink.fun/protocol) · [Security assumptions](https://raywink.fun/security) · [Reproduction map](https://raywink.fun/whitepaper)
+
+Compare the 1 SOL example with the homepage preview. The interface formats raw units for display. Use the integer strings from npm run example for regression checks. The opening valuation depends on a separate timestamped SOL/USD observation. A below-floor observation prevents launch eligibility even when the token quote is available.

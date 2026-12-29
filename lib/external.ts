@@ -2,6 +2,7 @@ import {PublicKey,Connection,type AccountInfo} from "@solana/web3.js";
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,unpackMint} from "@solana/spl-token";
 import {DynamicBondingCurveClient,deriveDbcPoolAddress,feeNumeratorToBps,MigrationOption,
  MigrationFeeOption,deriveDammV2PoolAddress,DAMM_V2_MIGRATION_FEE_ADDRESS,DAMM_V2_PROGRAM_ID} from "@meteora-ag/dynamic-bonding-curve-sdk";
+import {balances,metadataSignals,share} from "./signals";
 import {DBC_PROGRAM_ID} from "./presets";
 
 const mainnet="5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
@@ -17,28 +18,29 @@ export function poolLock(account:AccountInfo<Buffer>|null,mint:PublicKey){
  const pair=[new PublicKey(d.subarray(168,200)),new PublicKey(d.subarray(200,232))];
  if(!pair.some(x=>x.equals(mint))||!pair.some(x=>x.equals(NATIVE_MINT)))return "Mismatch";
  const u128=(n:number)=>d.readBigUInt64LE(n)+(d.readBigUInt64LE(n+8)<<64n);
- return u128(552)+" permanent / "+u128(360)+" total (raw pool liquidity)";
+ return share(u128(552),u128(360))+" · "+u128(552)+" permanent / "+u128(360)+" total (raw pool liquidity)";
 }
 export async function inspectExternal(connection:Connection,text:string,signature=""){
- if(!validKey(text))return {status:"Invalid mint"};
- if(await connection.getGenesisHash()!==mainnet)return {status:"Network mismatch"};
+ if(!validKey(text))return {status:"Invalid mint" as const};
+ if(await connection.getGenesisHash()!==mainnet)return {status:"Network mismatch" as const};
  const mint=new PublicKey(text);
  const client=new DynamicBondingCurveClient(connection,"finalized");
  const row=await client.state.getPoolByBaseMint(mint);
- if(!row)return {status:"No matching confirmed Raywink launch or indexed DBC pool"};
+ if(!row)return {status:"No matching confirmed Raywink launch or indexed DBC pool" as const};
  const pool=row.publicKey;
  const state=row.account.poolState;
  const config=state.config;
- if(!state.baseMint.equals(mint))return {status:"Mismatch"};
+ if(!state.baseMint.equals(mint))return {status:"Mismatch" as const};
  const [token,p,c]=await connection.getMultipleAccountsInfo([mint,pool,config],"finalized");
- if(!token||!p||!c)return {status:"Unavailable"};
- if([p,c].some(x=>x.executable||x.owner.toBase58()!==DBC_PROGRAM_ID))return {status:"Mismatch"};
- if(![TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID].some(k=>token.owner.equals(k)))return {status:"Unsupported mint"};
+ if(!token||!p||!c)return {status:"Unavailable" as const};
+ if([p,c].some(x=>x.executable||x.owner.toBase58()!==DBC_PROGRAM_ID))return {status:"Mismatch" as const};
+ if(![TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID].some(k=>token.owner.equals(k)))return {status:"Unsupported mint" as const};
  const info=unpackMint(mint,token,token.owner);
  const cfg=await client.state.getPoolConfig(config);
- if(!cfg)return {status:"Unavailable"};
- if(!cfg.quoteMint.equals(NATIVE_MINT))return {status:"Unsupported quote asset · SOL only"};
- if(!pool.equals(deriveDbcPoolAddress(NATIVE_MINT,mint,config)))return {status:"Pool address mismatch"};
+ if(!cfg)return {status:"Unavailable" as const};
+ if(!cfg.quoteMint.equals(NATIVE_MINT))return {status:"Unsupported quote asset · SOL only" as const};
+ if(!pool.equals(deriveDbcPoolAddress(NATIVE_MINT,mint,config)))return {status:"Pool address mismatch" as const};
+ const vaults=[String(state.baseVault)];
  let lock="No migration reported",destination="";
  if(state.isMigrated){
   lock="Unsupported migration";
@@ -46,7 +48,13 @@ export async function inspectExternal(connection:Connection,text:string,signatur
   if(cfg.migrationOption===MigrationOption.MET_DAMM_V2&&fee&&cfg.migrationFeeOption!==MigrationFeeOption.Customizable){
    const target=deriveDammV2PoolAddress(fee,mint,NATIVE_MINT);
    destination=String(target);
-   lock=poolLock(await connection.getAccountInfo(target,"finalized").catch(()=>null),mint);
+   const account=await connection.getAccountInfo(target,"finalized").catch(()=>null);
+   lock=poolLock(account,mint);
+   if(account&&lock.includes(" permanent / ")){
+    // The recognized Pool layout stores token A/B vaults immediately after the mints.
+    const offset=mint.toBuffer().equals(account.data.subarray(168,200))?232:264;
+    vaults.push(new PublicKey(account.data.subarray(offset,offset+32)).toBase58());
+   }
   }
  }
  let firstBuy="Unavailable · enter the pool creation signature";
@@ -85,7 +93,9 @@ export async function inspectExternal(connection:Connection,text:string,signatur
   }catch{firstBuy="Unavailable"}
  }
  const f=cfg.poolFees;
- return {status:"External DBC snapshot",network:"mainnet",commitment:"finalized",observedAt:new Date().toISOString(),
+ const ownership=await balances(connection,info,state.creator,vaults);
+ return {status:"External DBC snapshot" as const,network:"mainnet",commitment:"finalized",observedAt:new Date().toISOString(),
+  ...ownership,...metadataSignals(info),excludedVaults:vaults.join(", "),periods:String(f.baseFee.firstFactor),
   mint:text,pool:String(pool),config:String(config),creator:String(state.creator),tokenProgram:String(token.owner),
   supplyRaw:String(info.supply),decimals:info.decimals,mintAuthority:info.mintAuthority?.toBase58()??"None",
   freezeAuthority:info.freezeAuthority?.toBase58()??"None",cliffFeeBps:feeNumeratorToBps(f.baseFee.cliffFeeNumerator),

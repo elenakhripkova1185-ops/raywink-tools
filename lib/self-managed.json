@@ -1,0 +1,18 @@
+{
+  "network": "devnet",
+  "program": "FByjKR9Tz82dfdBWVmRv3zm7nJRCYq5eyAJ5mLpSe8By",
+  "programData": "G3FEbb3j4NgpYeqnFc6rfM6u26oMx6rH6hse7d1MZ3bg",
+  "authorityAtDeployment": "6j3LXKiFH4LrWRfZtHTCTMh5Lo9DinHG6opNSDCy4YtT",
+  "deployment": "2hmo6SDu2bj7ypYoU9b2V6was9R8kj98VtPaStCEciVQfacpa9K4mKmnMKT5izdhZnKM6cFqTz8WarUf6h68SS3X",
+  "deploySlot": "538360250",
+  "sha256": "021e96ad17326e4f183d46cd7ee8df424d3ccd672939319f4e944f4c28dc8096",
+  "registration": "5KbBCxucJb4NdvXAq3z3FRbepyAVZ4pF6UxvYpAbeVegMwPDwdfqBefzJNPVPe6aKiL7867vGvJQ9VcMYRLxCfAc",
+  "record": "Hy7c8uc46wXPdUXfoAMWGoJDvfdae8vMZHr4TSr47B7z",
+  "slot": "538360281",
+  "dataBase64": "kvDFzAYGV0sB/lUPeHo58B7+E8CXcf9jeRPikb8zCPAZHvcPLIkbHrdcw9gvWZudwTc0BL4SRpqFrB0HB3xNhcaE81fxcM84rtb5Li4d1VANedcjgu4+0Jk+2sznuvsPaiDWI9uwAbaZr6ZQiFWtoXLdN+2P1f7oyWUcvndBVqt1/mj6pnWx97sMAABkp7O24A2AlpgAAAAAANm5FiAAAAAAvY0zawAAAAAA",
+  "mint": "EBVhNp4Nt4XEUgc8KgPNuHW7WXJXnmcWHrc53RcisXsB",
+  "config": "HmhMoeg8osLNXTVgxq8vVMopXBcF9kCyEbb85STSKv2a",
+  "pool": "CCDuGjrUVPkV7HWH5dZQaTXRecbR3NZm93Mm4bxNHXWK",
+  "creator": "6j3LXKiFH4LrWRfZtHTCTMh5Lo9DinHG6opNSDCy4YtT",
+  "declaredBuyLamports": "10000000"
+}

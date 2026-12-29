@@ -1,5 +1,13 @@
 # Raywink Tools · RLS-1
 
+## Self-managed Devnet evidence
+
+[Program](https://explorer.solana.com/address/FByjKR9Tz82dfdBWVmRv3zm7nJRCYq5eyAJ5mLpSe8By?cluster=devnet) · [Deployment](https://explorer.solana.com/tx/2hmo6SDu2bj7ypYoU9b2V6was9R8kj98VtPaStCEciVQfacpa9K4mKmnMKT5izdhZnKM6cFqTz8WarUf6h68SS3X?cluster=devnet) · [Registration](https://explorer.solana.com/tx/5KbBCxucJb4NdvXAq3z3FRbepyAVZ4pF6UxvYpAbeVegMwPDwdfqBefzJNPVPe6aKiL7867vGvJQ9VcMYRLxCfAc?cluster=devnet) · [Record](https://explorer.solana.com/address/Hy7c8uc46wXPdUXfoAMWGoJDvfdae8vMZHr4TSr47B7z?cluster=devnet) · [Snapshot](lib/self-managed.json)
+
+The project Devnet signer deployed the program at slot 538360250 and held upgrade authority at verification. Finalized executable and ProgramData ownership, program linkage and ELF bytes were checked. SHA-256: `021e96ad17326e4f183d46cd7ee8df424d3ccd672939319f4e944f4c28dc8096`.
+
+The same Devnet DBC fixture used in the earlier 0tx experiment was registered under the new program at slot 538360281. The SDK decoded the 171-byte record. Duplicate registration failed in simulation and the record remained unchanged. The declared buy does not prove execution. This is a second registration of one test mint. Mainnet issuance is unchanged.
+
 Public TypeScript source SDK for the [technical whitepaper](https://raywink.fun/whitepaper). No wallet, signing key or transaction submission. This repository is distributed as source, not an npm release.
 
 ## Reproduce
@@ -23,7 +31,7 @@ An allocation-matched result covers the finalized transaction and selected curre
 
 ## Registry SDK (experimental)
 
-Import launchRecordAddress, registerLaunchInstruction and decodeLaunchRecord from registry.ts. Supply an explicit program key. DEVNET_CANDIDATE identifies a test build with deployment pending. Compare the RPC genesis hash with DEVNET_GENESIS before any Devnet operation. The SDK never signs or broadcasts a registration.
+Import launchRecordAddress, registerLaunchInstruction and decodeLaunchRecord from registry.ts. Supply an explicit program key. DEVNET_CANDIDATE identifies the self-managed Devnet deployment. Compare the RPC genesis hash with DEVNET_GENESIS before any Devnet operation. The SDK never signs or broadcasts a registration.
 
 ```ts
 const [address] = launchRecordAddress(program, mint)
@@ -35,7 +43,7 @@ The decoder checks the owner, PDA, discriminator, bump, version, mint and intege
 
 ## Temporary Devnet test · 2026-12-28
 
-A temporary 0tx Draft program on Solana Devnet registered a Meteora DBC fixture at slot 538038461. 0tx held upgrade authority for this time-limited deployment. The program bytes matched the local build during testing. The SDK decoded the finalized record. A repeat submission failed in simulation and the record remained unchanged. The self-managed deployment is pending.
+A temporary 0tx Draft program on Solana Devnet registered a Meteora DBC fixture at slot 538038461. 0tx held upgrade authority for this time-limited deployment. The program bytes matched the local build during testing. The SDK decoded the finalized record. A repeat submission failed in simulation and the record remained unchanged.
 
 - [Deployment](https://explorer.solana.com/tx/3XAkvoCembtyGfKcpWWxkuWTsP256RSebzBPm7scG4CxgML6L5VF4kfpxMyMS3AJ1jjgJG1X1amYQaXawUCPko4c?cluster=devnet)
 - [Configuration](https://explorer.solana.com/tx/4NdkKec15LZYp3SHt2TgauVSwZx1B9MwtYzi2MfVro9MXSWmzmh8kKFADH5B31Lq6VS4gewNmYedJ9cw8pzqT6VF?cluster=devnet)
@@ -58,7 +66,7 @@ Use the temporary ID for these historical addresses. The lease may expire and De
 2. To compare against a trusted Devnet RPC, call `await readDevnetSample(connection)`. The adapter checks cluster, owner, executable flag and record bytes. A snapshot match covers the record only. Offline bytes alone cannot prove chain provenance. Pruned data or an RPC failure returns unavailable.
 3. For a complete mainnet export, call `await inspectPassport(connection, JSON.parse(fileText))`. This uses the pool signature and first-buy input, checks mainnet genesis and independently runs the allocation checks above. Treat missing fields, errors and unavailable history as inconclusive. Never trust a downloaded status field alone. Inspect current permissions and LP positions separately.
 
-The sample records the declared buy. The SDK does not infer a fill from this declaration. The temporary Devnet authority and self-managed candidate are distinct.
+The sample records the declared buy. The SDK does not infer a fill from this declaration. The temporary Devnet authority and self-managed program are distinct.
 
 ## RLS-1 whitepaper v1.3
 
@@ -94,3 +102,9 @@ Network errors are inconclusive. [Security](SECURITY.md) · [Contributing](CONTR
 Run a [side-by-side mainnet query](https://raywink.fun/inspect?q=8sFygmbxADqGXwcPUn9QavtenxXXLcNg5XVhXEvSTS2F&q=8cdN2ZTocs4xHrT1udHK3rxP2SML2ULzyR5Apb4jQhF3). Live results may change. The two third-party mints are examples only. Compare raw units using the decimals of each mint. The workflow runs SDK tests and the offline example.
 
 [Developer guide](https://raywink.fun/developers) · [Public check history](https://github.com/elenakhripkova1185-ops/raywink-tools/actions/workflows/public-checks.yml)
+
+## Current main branch · pool signals
+
+Call `inspectExternal(connection, mint)` with a finalized Solana mainnet connection. On an External DBC snapshot, pass the result to `inspectionFields`. Creator balances aggregate accounts of the current creator. Top share sums up to ten accounts from getTokenLargestAccounts after filtering identified DBC and supported DAMM v2 vaults. The denominator is total mint supply. Other custodians and pools can remain. Accounts do not identify people. Separate reads can span slots.
+
+Metadata covers a self-pointing Token-2022 mint. A mutable pointer can change the target. Unknown is inconclusive. Review [live examples](https://raywink.fun/inspect), [preset JSON](https://raywink.fun/api/protocol) and [maintainers](https://raywink.fun/project). Source on main can differ from the latest release.

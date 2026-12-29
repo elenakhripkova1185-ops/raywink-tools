@@ -88,3 +88,9 @@ receiver delta, not a guaranteed isolated swap fill. Other layouts may be unsupp
 The DAMM v2 pool total uses the [Pool IDL](https://github.com/MeteoraAg/damm-v2-sdk/blob/main/src/idl/cp_amm.json)
 for recognized fixed-fee migrations. It does not establish creator LP ownership or token safety.
 Network errors are inconclusive. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+## Developer evidence
+
+Run a [side-by-side mainnet query](https://raywink.fun/inspect?q=8sFygmbxADqGXwcPUn9QavtenxXXLcNg5XVhXEvSTS2F&q=8cdN2ZTocs4xHrT1udHK3rxP2SML2ULzyR5Apb4jQhF3). Live results may change. The two third-party mints are examples only. Compare raw units using the decimals of each mint. The workflow runs SDK tests and the offline example.
+
+[Developer guide](https://raywink.fun/developers) · [Public check history](https://github.com/elenakhripkova1185-ops/raywink-tools/actions/workflows/public-checks.yml)

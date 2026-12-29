@@ -7,3 +7,5 @@ export * from "./lib/standard";export * from "./inspect";
 
 export * from "./registry";
 export * from "./passport";
+export * as simulator from "./lib/simulator";
+export {inspectExternal} from "./lib/external";

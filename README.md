@@ -65,3 +65,26 @@ The sample records the declared buy. The SDK does not infer a fill from this dec
 [Protocol](https://raywink.fun/protocol) · [Security assumptions](https://raywink.fun/security) · [Reproduction map](https://raywink.fun/whitepaper)
 
 Compare the 1 SOL example with the homepage preview. The interface formats raw units for display. Use the integer strings from npm run example for regression checks. The opening valuation depends on a separate timestamped SOL/USD observation. A below-floor observation prevents launch eligibility even when the token quote is available.
+
+## Curve simulator and external inspection
+
+Source release v1.0.0 under MIT. After npm ci, run npm test and npm run example.
+The SDK simulates only the fixed RLS-1 curve, with nine decimals and quote-side fees.
+Each step uses the previous SDK square-root price. Buys add net input to reserves.
+Sells remove gross output including fees. Threshold-crossing exact inputs can fail.
+
+```ts
+import {simulator, inspectExternal} from "./index";
+const buy = simulator.step(simulator.start, true, simulator.raw("1"));
+const sell = simulator.step(buy.state, false, buy.output / 2n);
+console.log(sell.state);
+```
+
+Call await inspectExternal(connection, mint, optionalSignature) with a trusted mainnet
+Connection supporting getProgramAccounts. Reads finalized accounts at potentially different
+slots. Only SOL pairs are supported. The first-buy check covers direct Token-2022 init plus
+swap transactions with the current creator as signer. It reports the transaction-wide
+receiver delta, not a guaranteed isolated swap fill. Other layouts may be unsupported.
+The DAMM v2 pool total uses the [Pool IDL](https://github.com/MeteoraAg/damm-v2-sdk/blob/main/src/idl/cp_amm.json)
+for recognized fixed-fee migrations. It does not establish creator LP ownership or token safety.
+Network errors are inconclusive. [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)

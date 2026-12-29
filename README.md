@@ -11,7 +11,7 @@ The same Devnet DBC fixture used in the earlier 0tx experiment was registered un
 Public TypeScript source SDK for the [technical whitepaper](https://raywink.fun/whitepaper). The SDK never connects a wallet or broadcasts. Builders can generate ephemeral config and mint keypairs and apply their partial signatures locally. Never log, commit or transmit prepared objects. This repository is distributed as source, not an npm release.
 
 ## Reproduce
-Use Linux Node 22.23.2 and npm 10.9.8. Run `npm ci`, `npm test` and `npm run example`. The lockfile and project npm settings pin the tested dependency resolution. Tests and sample calculations run offline after installation.
+Use Linux Node 22.23.2 and npm 10.9.8. Run `npm ci --ignore-scripts`, `npm test` and `npm run example`. The lockfile and project npm settings pin the tested dependency resolution. Tests and sample calculations run offline after installation.
 
 - lib/presets.ts and lib/solana/curve.ts define the issuance profile and Meteora DBC 2.0.0 inputs.
 - lib/valuation.ts computes FDV in integer cents. valueOpening accepts a supplied tick. readOpening contacts Coinbase.
@@ -62,7 +62,7 @@ Use the temporary ID for these historical addresses. The lease may expire and De
 
 [Look up a launch or download the sample](https://raywink.fun/passport). Schema `raywink/passport/1` uses decimal strings for raw amounts. No wallet is required.
 
-1. Run `npm ci` then `npx --no-install vitest run tests/unit/passport.test.ts`. The archived [Devnet sample](lib/devnet.json) includes the finalized 171-byte record. The test derives its PDA and compares decoded fields, then changes a configuration byte and tests missing data, a wrong owner and wrong networks.
+1. Run `npm ci --ignore-scripts` then `npx --no-install vitest run tests/unit/passport.test.ts`. The archived [Devnet sample](lib/devnet.json) includes the finalized 171-byte record. The test derives its PDA and compares decoded fields, then changes a configuration byte and tests missing data, a wrong owner and wrong networks.
 2. To compare against a trusted Devnet RPC, call `await readDevnetSample(connection)`. The adapter checks cluster, owner, executable flag and record bytes. A snapshot match covers the record only. Offline bytes alone cannot prove chain provenance. Pruned data or an RPC failure returns unavailable.
 3. For a complete mainnet export, call `await inspectPassport(connection, JSON.parse(fileText))`. This uses the pool signature and first-buy input, checks mainnet genesis and independently runs the allocation checks above. Treat missing fields, errors and unavailable history as inconclusive. Never trust a downloaded status field alone. Inspect current permissions and LP positions separately.
 
@@ -76,7 +76,7 @@ Compare the 1 SOL example with the homepage preview. The interface formats raw u
 
 ## Curve simulator and external inspection
 
-Source release v1.1.0 under MIT. After npm ci, run npm test and npm run example.
+Source release v1.2.0 under MIT. After npm ci --ignore-scripts, run npm test and npm run example.
 The SDK simulates only the fixed RLS-1 curve, with nine decimals and quote-side fees.
 Each step uses the previous SDK square-root price. Buys add net input to reserves.
 Sells remove gross output including fees. Threshold-crossing exact inputs can fail.
@@ -111,7 +111,7 @@ Metadata covers a self-pointing Token-2022 mint. A mutable pointer can change th
 
 ## Transaction review
 
-See [the offline fixture](tests/unit/intent.test.ts) for all three transactions with synthetic RPC responses, real SDK 2.0.0 instruction construction and throwaway signers. Run `npm ci && npm test` on Node 22. No live RPC or funds are required for the tests.
+See [the offline fixture](tests/unit/intent.test.ts) for all three transactions with synthetic RPC responses, real SDK 2.0.0 instruction construction and throwaway signers. Run `npm ci --ignore-scripts && npm test` on Node 22. No live RPC or funds are required for the tests.
 
 1. Supply a trusted connection and public wallet key to prepareDbcConfig, then prepareDbcPool after config confirmation. For fees use prepareCreatorFeeClaim. These builders simulate against the supplied connection. Keep temporary keys local.
 2. After refreshing the blockhash, call assertPrepared on the same transaction instance. It compares payer and instruction bytes with the original local construction. Pass independently expected public keys and lamports to inspectTransaction. Retain the returned message bytes.
@@ -121,7 +121,7 @@ The direct instruction profile checks selected DBC accounts, SOL wrapping, first
 
 ## Reproduce interrupted approvals and recovery
 
-On main, with Node 22 and the checked-in lockfile, run `npm ci` and `npm test` in an isolated checkout.
+On v1.2.0, with Node 22.23.2 and the checked-in lockfile, run `npm ci --ignore-scripts` and `npm test` in an isolated checkout.
 [Recovery tests](tests/unit/recovery.test.ts) use injected signing, history, block-height and delivery functions.
 They exercise cancellation, disconnection, switching accounts, lost acknowledgements,
 expiry, duplicate calls and bounded resends. [Transaction tests](tests/unit/intent.test.ts)
@@ -129,3 +129,36 @@ use ephemeral keys. No funded account or RPC credentials are required.
 [Public checks](https://github.com/elenakhripkova1185-ops/raywink-tools/actions/workflows/public-checks.yml) report outcomes per commit.
 These checks cover client decisions within one running page. They cannot enforce
 cross-device idempotence, validate wallet extensions or establish mainnet performance.
+
+## Reproduce v1.2.0
+
+Use a clean isolated Linux runner with Node 22.23.2. No keypair or environment file is needed.
+
+```sh
+git clone --depth 1 --branch v1.2.0 https://github.com/elenakhripkova1185-ops/raywink-tools.git
+cd raywink-tools
+npm ci --ignore-scripts --no-fund --no-audit
+npm test
+npm run example
+```
+
+Expected results include a passing [recovery suite](tests/unit/recovery.test.ts) and
+[pool discovery suite](tests/unit/pool-discovery.test.ts). The latter replays 20 public
+Solana mainnet DBC pool snapshots from finalized slot 487487188 (ten migrated,
+ten before migration) and two DAMM v2 accounts observed at slot 487487704.
+Candidates came from DEX Screener and GeckoTerminal. Addresses, account owners
+and SOL quote configurations were checked against public RPC at collection.
+Fixtures describe historical account data, never Raywink usage. They contain no keys for signing.
+
+For a live read, pass `{discoverBuy:true}` as the fourth argument to
+`inspectExternal(connection, mint, "", options)`. The optional read looks at
+up to 256 recent pool signatures. Only a decoded direct Token-2022 initialization
+and swap with matching accounts, creator signature and positive net credit can
+produce a match. Partial histories may require the original signature.
+A transaction-wide net change cannot isolate a trade from unrelated transfers.
+Lock reads cover recognized DAMM v2 pool layouts and report pool-wide raw liquidity.
+A ratio does not identify the owner of a position.
+
+[DBC SDK](https://github.com/MeteoraAg/dynamic-bonding-curve-sdk) ·
+[DAMM v2 SDK](https://github.com/MeteoraAg/damm-v2-sdk) ·
+[Solana signature history](https://solana.com/docs/rpc/http/getsignaturesforaddress)

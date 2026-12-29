@@ -1,7 +1,8 @@
 import {PublicKey,Connection,type AccountInfo} from "@solana/web3.js";
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,unpackMint} from "@solana/spl-token";
 import {DynamicBondingCurveClient,deriveDbcPoolAddress,feeNumeratorToBps,MigrationOption,
- MigrationFeeOption,deriveDammV2PoolAddress,DAMM_V2_MIGRATION_FEE_ADDRESS,DAMM_V2_PROGRAM_ID} from "@meteora-ag/dynamic-bonding-curve-sdk";
+ deriveDammV2PoolAddress,DAMM_V2_MIGRATION_FEE_ADDRESS,DAMM_V2_PROGRAM_ID} from "@meteora-ag/dynamic-bonding-curve-sdk";
+import {discoverPool,creationCandidate} from "./pool-discovery";
 import {balances,metadataSignals,share} from "./signals";
 import {DBC_PROGRAM_ID} from "./presets";
 
@@ -18,17 +19,23 @@ export function poolLock(account:AccountInfo<Buffer>|null,mint:PublicKey){
  const pair=[new PublicKey(d.subarray(168,200)),new PublicKey(d.subarray(200,232))];
  if(!pair.some(x=>x.equals(mint))||!pair.some(x=>x.equals(NATIVE_MINT)))return "Mismatch";
  const u128=(n:number)=>d.readBigUInt64LE(n)+(d.readBigUInt64LE(n+8)<<64n);
+ if(u128(552)>u128(360)||u128(360)===0n)return "Inconclusive liquidity";
  return share(u128(552),u128(360))+" · "+u128(552)+" permanent / "+u128(360)+" total (raw pool liquidity)";
 }
-export async function inspectExternal(connection:Connection,text:string,signature=""){
+export async function inspectExternal(connection:Connection,text:string,signature="",options:{discoverBuy?:boolean}={}){
  if(!validKey(text))return {status:"Invalid mint" as const};
  if(await connection.getGenesisHash()!==mainnet)return {status:"Network mismatch" as const};
  const mint=new PublicKey(text);
  const client=new DynamicBondingCurveClient(connection,"finalized");
- const row=await client.state.getPoolByBaseMint(mint);
- if(!row)return {status:"No matching confirmed Raywink launch or indexed DBC pool" as const};
- const pool=row.publicKey;
- const state=row.account.poolState;
+ const pool=await discoverPool(connection,text);
+ if(!pool){
+  const token=await connection.getAccountInfo(mint,"finalized");
+  if(!token)return {status:"Mint account not found" as const};
+  return {status:"No indexed DBC pool for this address" as const};
+ }
+ const account=await client.state.getPool(pool);
+ if(!account)return {status:"Unavailable" as const};
+ const state=account.poolState;
  const config=state.config;
  if(!state.baseMint.equals(mint))return {status:"Mismatch" as const};
  const [token,p,c]=await connection.getMultipleAccountsInfo([mint,pool,config],"finalized");
@@ -45,7 +52,7 @@ export async function inspectExternal(connection:Connection,text:string,signatur
  if(state.isMigrated){
   lock="Unsupported migration";
   const fee=DAMM_V2_MIGRATION_FEE_ADDRESS[cfg.migrationFeeOption];
-  if(cfg.migrationOption===MigrationOption.MET_DAMM_V2&&fee&&cfg.migrationFeeOption!==MigrationFeeOption.Customizable){
+  if(cfg.migrationOption===MigrationOption.MET_DAMM_V2&&fee){
    const target=deriveDammV2PoolAddress(fee,mint,NATIVE_MINT);
    destination=String(target);
    const account=await connection.getAccountInfo(target,"finalized").catch(()=>null);
@@ -57,12 +64,20 @@ export async function inspectExternal(connection:Connection,text:string,signatur
    }
   }
  }
+ let source=signature?"User-provided signature":"Manual lookup";
+ if(!signature&&options.discoverBuy){
+  try{
+   const {candidate,reason}=await creationCandidate(connection,pool);
+   signature=candidate;
+   source=reason;
+  }catch{source="History RPC unavailable"}
+ }
  let firstBuy="Unavailable · enter the pool creation signature";
  if(signature){
   firstBuy="Unavailable";
   try{
    const tx=await connection.getParsedTransaction(signature,{commitment:"finalized",maxSupportedTransactionVersion:0});
-   if(tx?.meta){
+   if(tx?.meta&&tx.transaction.signatures[0]===signature){
     firstBuy="Unsupported transaction layout";
     const keys=tx.transaction.message.accountKeys;
     const creator=String(state.creator);
@@ -82,7 +97,7 @@ export async function inspectExternal(connection:Connection,text:string,signatur
        const post=tx.meta.postTokenBalances?.find(x=>x.accountIndex===at);
        const pre=tx.meta.preTokenBalances?.find(x=>x.accountIndex===at);
        firstBuy="Unavailable";
-       if(tx.meta.preTokenBalances&&post?.mint===text&&post.owner===creator&&(!pre||pre.mint===text&&pre.owner===creator)){
+       if(at>=0&&tx.meta.preTokenBalances&&post?.mint===text&&post.owner===creator&&(!pre||pre.mint===text&&pre.owner===creator)){
         const delta=BigInt(post.uiTokenAmount.amount)-BigInt(pre?.uiTokenAmount.amount??0);
         firstBuy=delta>0n?delta+" raw · net receiver credit across the entire transaction":"Mismatch";
        }
@@ -91,6 +106,12 @@ export async function inspectExternal(connection:Connection,text:string,signatur
     }
    }
   }catch{firstBuy="Unavailable"}
+ }
+ const firstBuyMatched=/^[0-9]+ raw/.test(firstBuy);
+ if(source!=="User-provided signature"&&signature&&!firstBuyMatched){
+  source+=" · "+firstBuy;
+  firstBuy="Inconclusive · supply the creation signature";
+  signature="";
  }
  const f=cfg.poolFees;
  const ownership=await balances(connection,info,state.creator,vaults);
@@ -101,5 +122,5 @@ export async function inspectExternal(connection:Connection,text:string,signatur
   freezeAuthority:info.freezeAuthority?.toBase58()??"None",cliffFeeBps:feeNumeratorToBps(f.baseFee.cliffFeeNumerator),
   feeMode:f.baseFee.baseFeeMode,dynamicFee:!!f.dynamicFee.initialized,
   quoteReserveLamports:String(state.quoteReserve),thresholdLamports:String(cfg.migrationQuoteThreshold),
-  migrated:!!state.isMigrated,destination,lock,signature,firstBuy};
+  migrated:!!state.isMigrated,destination,lock,signature,firstBuy,firstBuySource:source,firstBuyMatched};
 }

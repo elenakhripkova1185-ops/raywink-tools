@@ -8,7 +8,7 @@ The project Devnet signer deployed the program at slot 538360250 and held upgrad
 
 The same Devnet DBC fixture used in the earlier 0tx experiment was registered under the new program at slot 538360281. The SDK decoded the 171-byte record. Duplicate registration failed in simulation and the record remained unchanged. The declared buy does not prove execution. This is a second registration of one test mint. Mainnet issuance is unchanged.
 
-Public TypeScript source SDK for the [technical whitepaper](https://raywink.fun/whitepaper). No wallet, signing key or transaction submission. This repository is distributed as source, not an npm release.
+Public TypeScript source SDK for the [technical whitepaper](https://raywink.fun/whitepaper). The SDK never connects a wallet or broadcasts. Builders can generate ephemeral config and mint keypairs and apply their partial signatures locally. Never log, commit or transmit prepared objects. This repository is distributed as source, not an npm release.
 
 ## Reproduce
 Use Linux Node 22.23.2 and npm 10.9.8. Run `npm ci`, `npm test` and `npm run example`. The lockfile and project npm settings pin the tested dependency resolution. Tests and sample calculations run offline after installation.
@@ -76,7 +76,7 @@ Compare the 1 SOL example with the homepage preview. The interface formats raw u
 
 ## Curve simulator and external inspection
 
-Source release v1.0.0 under MIT. After npm ci, run npm test and npm run example.
+Source release v1.1.0 under MIT. After npm ci, run npm test and npm run example.
 The SDK simulates only the fixed RLS-1 curve, with nine decimals and quote-side fees.
 Each step uses the previous SDK square-root price. Buys add net input to reserves.
 Sells remove gross output including fees. Threshold-crossing exact inputs can fail.
@@ -108,3 +108,13 @@ Run a [side-by-side mainnet query](https://raywink.fun/inspect?q=8sFygmbxADqGXwc
 Call `inspectExternal(connection, mint)` with a finalized Solana mainnet connection. On an External DBC snapshot, pass the result to `inspectionFields`. Creator balances aggregate accounts of the current creator. Top share sums up to ten accounts from getTokenLargestAccounts after filtering identified DBC and supported DAMM v2 vaults. The denominator is total mint supply. Other custodians and pools can remain. Accounts do not identify people. Separate reads can span slots.
 
 Metadata covers a self-pointing Token-2022 mint. A mutable pointer can change the target. Unknown is inconclusive. Review [live examples](https://raywink.fun/inspect), [preset JSON](https://raywink.fun/api/protocol) and [maintainers](https://raywink.fun/project). Source on main can differ from the latest release.
+
+## Transaction review
+
+See [the offline fixture](tests/unit/intent.test.ts) for all three transactions with synthetic RPC responses, real SDK 2.0.0 instruction construction and throwaway signers. Run `npm ci && npm test` on Node 22. No live RPC or funds are required for the tests.
+
+1. Supply a trusted connection and public wallet key to prepareDbcConfig, then prepareDbcPool after config confirmation. For fees use prepareCreatorFeeClaim. These builders simulate against the supplied connection. Keep temporary keys local.
+2. After refreshing the blockhash, call assertPrepared on the same transaction instance. It compares payer and instruction bytes with the original local construction. Pass independently expected public keys and lamports to inspectTransaction. Retain the returned message bytes.
+3. After wallet approval, verifySignedMessage checks the message and required signatures. Never sign an untrusted transaction based solely on this inspector.
+
+The direct instruction profile checks selected DBC accounts, SOL wrapping, first buy and minimum output, payout destinations and instruction families. It does not independently decode every configuration field, validate RPC truth, check program upgrades or guarantee execution. See [project identity](https://raywink.fun/project).

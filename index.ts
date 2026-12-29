@@ -12,3 +12,6 @@ export {inspectExternal} from "./lib/external";
 
 export {fields as inspectionFields} from "./lib/report";
 export {decodeProgram} from "./lib/program-status";
+export {prepareDbcConfig,prepareDbcPool,prepareCreatorFeeClaim,refreshTransactionForSigning,assertPrepared} from "./lib/solana/client";
+export type {PreparedDbcConfig,PreparedDbcPool,PreparedCreatorFeeClaim,TransactionEstimate} from "./lib/solana/client";
+export * from "./lib/solana/intent";

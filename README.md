@@ -118,3 +118,14 @@ See [the offline fixture](tests/unit/intent.test.ts) for all three transactions 
 3. After wallet approval, verifySignedMessage checks the message and required signatures. Never sign an untrusted transaction based solely on this inspector.
 
 The direct instruction profile checks selected DBC accounts, SOL wrapping, first buy and minimum output, payout destinations and instruction families. It does not independently decode every configuration field, validate RPC truth, check program upgrades or guarantee execution. See [project identity](https://raywink.fun/project).
+
+## Reproduce interrupted approvals and recovery
+
+On main, with Node 22 and the checked-in lockfile, run `npm ci` and `npm test` in an isolated checkout.
+[Recovery tests](tests/unit/recovery.test.ts) use injected signing, history, block-height and delivery functions.
+They exercise cancellation, disconnection, switching accounts, lost acknowledgements,
+expiry, duplicate calls and bounded resends. [Transaction tests](tests/unit/intent.test.ts)
+use ephemeral keys. No funded account or RPC credentials are required.
+[Public checks](https://github.com/elenakhripkova1185-ops/raywink-tools/actions/workflows/public-checks.yml) report outcomes per commit.
+These checks cover client decisions within one running page. They cannot enforce
+cross-device idempotence, validate wallet extensions or establish mainnet performance.

@@ -25,9 +25,16 @@ export async function discoverPool(rpc:Pick<Connection,"getProgramAccounts">,min
 }
 
 // A history candidate never proves a buy. The caller must verify the instructions.
-export async function creationCandidate(rpc:Pick<Connection,"getSignaturesForAddress">,pool:PublicKey){
- const rows=await rpc.getSignaturesForAddress(pool,{limit:256},"finalized");
- if(rows.length===256)return {candidate:"",reason:"History exceeds one page"};
- const first=rows.filter(r=>r.err===null).at(-1);
- return {candidate:first?.signature??"",reason:first?"Oldest visible successful pool transaction":"No successful history in this RPC"};
+export async function creationCandidate(rpc:Pick<Connection,"getSignaturesForAddress">,pool:PublicKey,pages=1){
+ const cap=Number.isInteger(pages)?Math.min(4,Math.max(1,pages)):1;
+ let before:string|undefined,oldest="";
+ for(let page=1;page<=cap;page++){
+  const rows=await rpc.getSignaturesForAddress(pool,{limit:256,...(before?{before}:{})},"finalized");
+  oldest=rows.filter(r=>r.err===null).at(-1)?.signature||oldest;
+  if(rows.length<256)return {candidate:oldest,reason:oldest?"Oldest visible successful pool transaction · "+page+" page(s)":"No successful history in this RPC"};
+  const cursor=rows.at(-1)?.signature;
+  if(!cursor||cursor===before)break;
+  before=cursor;
+ }
+ return {candidate:"",reason:"History incomplete · limit "+cap+" page(s)"};
 }

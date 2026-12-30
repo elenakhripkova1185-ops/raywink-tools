@@ -66,3 +66,15 @@ test("bounded retries of one saved signature",async()=>{
  await expect(deliverOnce("retry",{...ops,retryable:()=>true,send:async()=>{await ops.send();throw Error("stale")}})).rejects.toThrow("stale");
  expect(count()).toBe(3);
 });
+
+test("rejected mock approval cannot broadcast",async()=>{
+ const {count,ops}=setup();
+ await expect(signForCreator("A",ops.current,async()=>{throw Error("Rejected")}).then(()=>deliverOnce("rejected",ops))).rejects.toThrow("Rejected");
+ expect(count()).toBe(0);
+});
+test("changing wallet during preflight stops a send",async()=>{
+ const {ops,count}=setup();
+ let owner="A";
+ await expect(deliverOnce("changed",{...ops,current:()=>owner,preflight:async()=>{owner="B"}})).rejects.toThrow();
+ expect(count()).toBe(0);
+});

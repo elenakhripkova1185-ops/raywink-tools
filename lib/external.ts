@@ -22,7 +22,7 @@ export function poolLock(account:AccountInfo<Buffer>|null,mint:PublicKey){
  if(u128(552)>u128(360)||u128(360)===0n)return "Inconclusive liquidity";
  return share(u128(552),u128(360))+" · "+u128(552)+" permanent / "+u128(360)+" total (raw pool liquidity)";
 }
-export async function inspectExternal(connection:Connection,text:string,signature="",options:{discoverBuy?:boolean}={}){
+export async function inspectExternal(connection:Connection,text:string,signature="",options:{discoverBuy?:boolean;historyPages?:number}={}){
  if(!validKey(text))return {status:"Invalid mint" as const};
  if(await connection.getGenesisHash()!==mainnet)return {status:"Network mismatch" as const};
  const mint=new PublicKey(text);
@@ -67,7 +67,7 @@ export async function inspectExternal(connection:Connection,text:string,signatur
  let source=signature?"User-provided signature":"Manual lookup";
  if(!signature&&options.discoverBuy){
   try{
-   const {candidate,reason}=await creationCandidate(connection,pool);
+   const {candidate,reason}=await creationCandidate(connection,pool,options.historyPages);
    signature=candidate;
    source=reason;
   }catch{source="History RPC unavailable"}

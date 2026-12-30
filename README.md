@@ -162,3 +162,16 @@ A ratio does not identify the owner of a position.
 [DBC SDK](https://github.com/MeteoraAg/dynamic-bonding-curve-sdk) ·
 [DAMM v2 SDK](https://github.com/MeteoraAg/damm-v2-sdk) ·
 [Solana signature history](https://solana.com/docs/rpc/http/getsignaturesforaddress)
+
+## Inspect v1.3.0
+
+Use the tagged TypeScript source with Node 22.23.2 and npm ci --ignore-scripts.
+Run npm test and npm run example offline. For an optional live mainnet read use
+
+    npm run --silent inspect -- 8sFygmbxADqGXwcPUn9QavtenxXXLcNg5XVhXEvSTS2F
+
+An optional second argument is the pool creation signature. INSPECT_RPC_URL overrides public RPC locally. Never attach credentials to reports. The CLI uses at most four pages of 256 signatures. The library defaults to one page. Use inspectExternal(connection, mint, "", {discoverBuy:true, historyPages:4}) and narrow InspectionResult by status. A partial history never proves an initial purchase. No npm publication.
+
+### Independent reproduction template
+
+Report tag, commit, OS and Node version, command without secrets, expected and observed status, slot if available, missing fields and whether checks passed. Use a private advisory for security concerns.

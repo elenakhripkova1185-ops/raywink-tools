@@ -16,3 +16,5 @@ export {prepareDbcConfig,prepareDbcPool,prepareCreatorFeeClaim,refreshTransactio
 export type {PreparedDbcConfig,PreparedDbcPool,PreparedCreatorFeeClaim,TransactionEstimate} from "./lib/solana/client";
 export * from "./lib/solana/intent";
 export * from "./lib/solana/recovery";
+
+export type InspectionResult = Awaited<ReturnType<typeof import("./lib/external").inspectExternal>>;

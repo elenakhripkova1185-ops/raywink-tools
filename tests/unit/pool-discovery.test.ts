@@ -61,3 +61,13 @@ test("never assume the last item on a full history page was the creation",async(
  expect((await creationCandidate(rpc([{err:null,signature:"new"},{err:null,signature:"old"},{err:{},signature:"bad"}]),PublicKey.default)).candidate).toBe("old");
  expect((await creationCandidate(rpc([]),PublicKey.default)).candidate).toBe("");
 });
+
+test("history cursors preserve oldest success and refuse a truncated search",async()=>{
+ const pages=vi.fn(async(_k:PublicKey,opt:{before?:string})=>opt.before?[{signature:"first",err:null}]:Array(256).fill({signature:"cursor",err:null}));
+ const rpc={getSignaturesForAddress:pages} as unknown as Connection;
+ expect((await creationCandidate(rpc,PublicKey.default,2)).candidate).toBe("first");
+ expect(pages.mock.calls[1][1].before).toBe("cursor");
+ let counter=0; const endless=vi.fn(async()=>Array(256).fill({signature:String(++counter),err:null}));
+ expect((await creationCandidate({getSignaturesForAddress:endless},PublicKey.default,100)).candidate).toBe("");
+ expect(endless).toHaveBeenCalledTimes(4);
+});

@@ -1,5 +1,9 @@
 # Raywink Tools · RLS-1
 
+## v1.4.0 offline replay
+
+Run `npm run check:package` after setup. The packed SDK consumer buys with 1 SOL and sells the whole output. Expected raw units are 11856736053538119 tokens, 960399999 lamports returned and one lamport left in reserve. The example excludes rent, network fees and migration. Reference environment: Node 22.23.2, tsx 4.23.15, DBC SDK 2.0.0. Other versions unverified.
+
 ## Local npm package (main branch)
 
 Node 22.23.2 and tsx 4.23.15. This TypeScript source package is private to npm publication. No registry release. Pin a reviewed Git commit and run in isolated CI. Do not supply wallet secrets.
@@ -9,7 +13,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check:package
 npm pack --ignore-scripts
 # In a separate TypeScript consumer, replace the path with the resulting archive
-npm install --ignore-scripts --legacy-peer-deps /path/to/raywink-tools-1.3.0.tgz tsx@4.23.15
+npm install --ignore-scripts --legacy-peer-deps /path/to/raywink-tools-1.4.0.tgz tsx@4.23.15
 node --import tsx --input-type=module -e 'import {quoteFirstBuy} from "raywink-tools"; console.log(quoteFirstBuy(100000000n))'
 ```
 

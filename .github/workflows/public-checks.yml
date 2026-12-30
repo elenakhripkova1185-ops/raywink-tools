@@ -24,12 +24,14 @@ jobs:
       - name: Stage tested source package
         run: |
           npm pack --ignore-scripts
-          sha256sum raywink-tools-1.3.0.tgz > sdk.sha256
+          npm sbom --sbom-format=cyclonedx --package-lock-only > sdk.cdx.json
+          sha256sum raywink-tools-1.4.0.tgz sdk.cdx.json > sdk.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: sdk-source
           if-no-files-found: error
           retention-days: 3
           path: |
-            raywink-tools-1.3.0.tgz
+            raywink-tools-1.4.0.tgz
             sdk.sha256
+            sdk.cdx.json

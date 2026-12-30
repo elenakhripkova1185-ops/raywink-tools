@@ -190,3 +190,7 @@ An optional second argument is the pool creation signature. INSPECT_RPC_URL over
 ### Independent reproduction template
 
 Report tag, commit, OS and Node version, command without secrets, expected and observed status, slot if available, missing fields and whether checks passed. Use a private advisory for security concerns.
+
+## Hosted inspection sample
+
+The manual Inspect public sample workflow queries 100 third-party mainnet pairs sequentially without a wallet or RPC key. The first 20 are the historical regression set. The next 80 are the first distinct additional base mints in a bounded Helius getProgramAccountsV2 read of DBC VirtualPool accounts, before inspecting outcomes. No random sampling or SOL quote filter. Unsupported quotes stay in the denominator for attempts. This set cannot estimate population coverage. Read-only requests affect operational counts, never voluntary analytics. Run only with operator approval. Inspect the per-row logs, including missing matches. Stop on transport, identity or service errors. This tests hosted responses, not independent chain verification.

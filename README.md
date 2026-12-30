@@ -1,5 +1,20 @@
 # Raywink Tools · RLS-1
 
+## Local npm package (main branch)
+
+Node 22.23.2 and tsx 4.23.15. This TypeScript source package is private to npm publication. No registry release. Pin a reviewed Git commit and run in isolated CI. Do not supply wallet secrets.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check:package
+npm pack --ignore-scripts
+# In a separate TypeScript consumer, replace the path with the resulting archive
+npm install --ignore-scripts --legacy-peer-deps /path/to/raywink-tools-1.3.0.tgz tsx@4.23.15
+node --import tsx --input-type=module -e 'import {quoteFirstBuy} from "raywink-tools"; console.log(quoteFirstBuy(100000000n))'
+```
+
+The package check loads a packed copy against the locked dependency tree and compares an integer quote. It does not certify every consumer dependency graph. From the checkout, run `npm run inspect -- 8sFygmbxADqGXwcPUn9QavtenxXXLcNg5XVhXEvSTS2F` for a read-only example. Public RPCs can throttle requests. The SDK checks same-transaction history only. The hosted archive path can also resolve split transactions.
+
 ## Self-managed Devnet evidence
 
 [Program](https://explorer.solana.com/address/FByjKR9Tz82dfdBWVmRv3zm7nJRCYq5eyAJ5mLpSe8By?cluster=devnet) · [Deployment](https://explorer.solana.com/tx/2hmo6SDu2bj7ypYoU9b2V6was9R8kj98VtPaStCEciVQfacpa9K4mKmnMKT5izdhZnKM6cFqTz8WarUf6h68SS3X?cluster=devnet) · [Registration](https://explorer.solana.com/tx/5KbBCxucJb4NdvXAq3z3FRbepyAVZ4pF6UxvYpAbeVegMwPDwdfqBefzJNPVPe6aKiL7867vGvJQ9VcMYRLxCfAc?cluster=devnet) · [Record](https://explorer.solana.com/address/Hy7c8uc46wXPdUXfoAMWGoJDvfdae8vMZHr4TSr47B7z?cluster=devnet) · [Snapshot](lib/self-managed.json)

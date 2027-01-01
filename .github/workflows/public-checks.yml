@@ -20,6 +20,7 @@ jobs:
       - run: test -z "$(find node_modules -name bigint_buffer.node -print -quit)"
       - run: /usr/bin/time -v npm test
       - run: npm run example
+      - run: bash reproduce.sh
       - run: npm run check:package
       - name: Stage tested source package
         run: |

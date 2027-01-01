@@ -198,3 +198,7 @@ Report tag, commit, OS and Node version, command without secrets, expected and o
 ## Hosted inspection sample
 
 The manual Inspect public sample workflow queries 100 third-party mainnet pairs sequentially without a wallet or RPC key. The first 20 are the historical regression set. The next 80 are the first distinct additional base mints in a bounded Helius getProgramAccountsV2 read of DBC VirtualPool accounts, before inspecting outcomes. No random sampling or SOL quote filter. Unsupported quotes stay in the denominator for attempts. This set cannot estimate population coverage. Read-only requests affect operational counts, never voluntary analytics. Run only with operator approval. Inspect the per-row logs, including missing matches. Stop on transport, identity or service errors. This tests hosted responses, not independent chain verification.
+
+## Replay the published archive
+
+Fork this repository and run Public checks on a hosted runner. The workflow uses the locked dependencies and runs `bash reproduce.sh` against the SHA-256 pinned GitHub asset, independently of the local index.ts. Expected raw outputs are 11856736053538119, 960399999 and 1. Boundary observations are diagnostic. No wallet or RPC is required. Share a public run link using the reproduction issue form. Maintainer runs are not external validation.
